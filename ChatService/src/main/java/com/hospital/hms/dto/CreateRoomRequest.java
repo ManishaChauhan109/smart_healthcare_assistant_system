@@ -1,0 +1,1 @@
+public record CreateRoomRequest(String participantOne, String participantTwo){}

@@ -1,0 +1,50 @@
+
+
+services:
+  # Service Registry
+  eureka-server:
+    image: springcloud/demo-eureka-server:latest
+    container_name: eureka-server
+    ports:
+      - "8761:8761"
+    environment:
+      - EUREKA_CLIENT_REGISTER_WITH_EUREKA=false
+      - EUREKA_CLIENT_FETCH_REGISTRY=false
+
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: hms-mysql
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=1234
+      - MYSQL_DATABASE=hms_db
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+  # Kafka
+  kafka:
+    image: confluentinc/cp-kafka:latest
+    container_name: hms-kafka
+    ports:
+      - "9092:9092"
+    environment:
+      
+      - KAFKA_BROKER_ID=1
+      - KAFKA_ZOOKEEPER_CONNECT=zookeeper:2181
+      - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://kafka:9092
+      - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1
+    depends_on:
+      - zookeeper
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:latest
+    container_name: zookeeper
+    ports:
+      - "2181:2181"
+    environment:
+      - ZOOKEEPER_CLIENT_PORT=2181
+
+volumes:
+  mysql-data:
